@@ -1,4 +1,4 @@
-"""Example adapter 1: RSS news (XML). Tracks new articles and edited titles/summaries."""
+"""Python adapter example: RSS news (XML). Tracks new articles and edited titles/summaries."""
 import re
 import xml.etree.ElementTree as ET
 
@@ -9,7 +9,7 @@ from crawlkit.core.adapter import Adapter, RawResponse
 FEEDS = [
     "https://vnexpress.net/rss/tin-moi-nhat.rss",
     "https://vnexpress.net/rss/kinh-doanh.rss",
-    "https://tuoitre.vn/rss/tin-moi-nhat.rss",
+    "https://tuoitre.vn/home.rss",
 ]
 
 
@@ -22,11 +22,12 @@ class Article(BaseModel):
 
 
 def _clean(s: str | None) -> str:
-    return re.sub(r"<[^>]+>", "", s or "").strip()
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", s or "")).strip()
 
 
 class RssNews(Adapter):
     name = "rss_news"
+    description = "VnExpress / Tuoi Tre RSS - new articles and edits."
     schema = Article
 
     def seeds(self):
@@ -44,6 +45,7 @@ class RssNews(Adapter):
                 published=(it.findtext("pubDate") or "").strip(),
             )
             for it in root.iter("item")
+            if (it.findtext("link") or "").strip()
         ]
 
     def key(self, record: Article) -> str:

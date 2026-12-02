@@ -1,0 +1,20 @@
+# Official Vietcombank exchange-rate XML feed. The feed asks for at most 1 request / 5 minutes.
+# Key = currency, so each rate change becomes a `changed` row -> a clean FX history.
+name: vcb_fx
+description: Vietcombank exchange rates (buy / transfer / sell, VND).
+format: xml
+seeds:
+  - https://portal.vietcombank.com.vn/Usercontrols/TVPortal.TyGia/pXML.aspx
+max_pages: 1
+min_delay: 300
+respect_robots: false   # dedicated machine-readable feed
+items: exrate
+key: [currency]
+page_fields:
+  as_of: {css: datetime, volatile: true}   # volatile: stored, but ignored when detecting change
+fields:
+  currency: {css: "", attr: CurrencyCode, required: true}
+  name:     {css: "", attr: CurrencyName}
+  buy:      {css: "", attr: Buy, type: float}
+  transfer: {css: "", attr: Transfer, type: float}
+  sell:     {css: "", attr: Sell, type: float}

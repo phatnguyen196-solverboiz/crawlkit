@@ -1,0 +1,19 @@
+# Declarative adapter (no Python). books.toscrape.com is a public sandbox built for scraping practice.
+name: books
+description: Book catalogue sandbox - prices, ratings, stock. Demo of HTML + pagination.
+format: html
+seeds:
+  - https://books.toscrape.com/catalogue/page-1.html
+max_pages: 3          # follow `next` up to 3 pages
+min_delay: 1.0
+track_removals: false
+items: article.product_pod
+key: [url]
+fields:
+  title:    {css: "h3 a", attr: title, required: true}
+  url:      {css: "h3 a", attr: href, absolute: true, required: true}
+  price:    {css: p.price_color, type: float}
+  rating:   {css: p.star-rating, attr: class, regex: 'star-rating (\w+)', type: int,
+             map: {One: 1, Two: 2, Three: 3, Four: 4, Five: 5}}
+  in_stock: {css: p.availability, type: bool, regex: 'In stock', default: false}
+next: {css: "li.next a", attr: href}

@@ -1,0 +1,45 @@
+# Scheduled crawl. Data is committed to the orphan `data` branch, so history (state + records)
+# persists between runs and `main` stays code-only.
+# Optional secrets: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID (alerts on failure).
+name: crawl
+on:
+  schedule:
+    - cron: "0 1 * * *"   # 08:00 Vietnam time, daily
+  workflow_dispatch:
+    inputs:
+      adapters:
+        description: "Adapters to run (space separated)"
+        default: "weather rss_news vcb_fx"
+permissions:
+  contents: write
+concurrency: crawl
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -e .
+      - name: Attach data branch at ./data
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin data >/dev/null; then
+            git worktree add data origin/data && git -C data switch -c data
+          else
+            git worktree add --orphan -b data data
+          fi
+      - name: Crawl
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: crawlkit run ${{ github.event.inputs.adapters || 'weather rss_news vcb_fx' }} --no-raw
+        continue-on-error: true
+      - name: Commit data
+        run: |
+          cd data
+          git add -A
+          git diff --cached --quiet || git commit -m "data: $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push origin data

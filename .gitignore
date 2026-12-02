@@ -2,6 +2,9 @@ __pycache__/
 *.pyc
 .venv/
 *.egg-info/
+dist/
+build/
 .pytest_cache/
+.ruff_cache/
 # crawled output (large / may contain third-party content)
 data/

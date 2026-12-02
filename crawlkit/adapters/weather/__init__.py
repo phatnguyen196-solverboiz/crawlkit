@@ -24,6 +24,7 @@ class WeatherHour(BaseModel):
 
 class Weather(Adapter):
     name = "weather"
+    description = "Open-Meteo hourly weather, 3 cities - forecast revisions over time."
     schema = WeatherHour
     min_delay = 0.5
     respect_robots = False  # public JSON API intended for programmatic use
@@ -38,7 +39,7 @@ class Weather(Adapter):
             WeatherHour(city=city, time=t, temperature_c=tp, precipitation_mm=p,
                         humidity_pct=rh)
             for t, tp, p, rh in zip(h["time"], h["temperature_2m"], h["precipitation"],
-                                    h["relative_humidity_2m"])
+                                    h["relative_humidity_2m"], strict=False)
         ]
 
     def key(self, record: WeatherHour) -> str:

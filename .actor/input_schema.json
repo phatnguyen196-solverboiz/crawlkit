@@ -1,0 +1,84 @@
+{
+  "title": "Website Change Tracker",
+  "type": "object",
+  "schemaVersion": 1,
+  "description": "Pick a built-in source or describe your own page with a small YAML spec. Runs with the same <b>Monitor ID</b> share history, so each run reports only what changed since the previous one.",
+  "properties": {
+    "adapter": {
+      "title": "Built-in source",
+      "type": "string",
+      "description": "Ready-made sources. Ignored when a custom YAML spec is provided below.",
+      "editor": "select",
+      "enum": ["books", "vcb_fx", "rss_news", "weather"],
+      "enumTitles": ["Books to Scrape (demo, prices & stock)", "Vietcombank FX rates", "VnExpress / Tuoi Tre news (title edits)", "Open-Meteo weather (3 VN cities)"],
+      "default": "books"
+    },
+    "adapterYaml": {
+      "title": "Custom YAML spec (optional)",
+      "type": "string",
+      "description": "No-code adapter: seeds, items (CSS selector), key and fields. See the README for the format. Takes priority over the built-in source.",
+      "editor": "textarea",
+      "nullable": true
+    },
+    "startUrls": {
+      "title": "Start URLs (optional)",
+      "type": "array",
+      "description": "Override the source's default seed URLs.",
+      "editor": "stringList",
+      "nullable": true
+    },
+    "monitorId": {
+      "title": "Monitor ID",
+      "type": "string",
+      "description": "History is stored under this name. Use a different ID per website/watch list. Letters, digits and dashes only.",
+      "editor": "textfield",
+      "default": "default",
+      "pattern": "^[a-zA-Z0-9-]{1,40}$"
+    },
+    "outputMode": {
+      "title": "Output",
+      "type": "string",
+      "description": "<b>changes</b>: only new / changed / removed records (recommended). <b>snapshot</b>: every record currently known, plus the changes of this run.",
+      "editor": "select",
+      "enum": ["changes", "snapshot"],
+      "enumTitles": ["Only changes since last run", "Full snapshot"],
+      "default": "changes"
+    },
+    "maxPages": {
+      "title": "Max pages",
+      "type": "integer",
+      "description": "Upper bound of pages fetched in one run.",
+      "default": 20,
+      "minimum": 1,
+      "maximum": 2000
+    },
+    "minDelaySecs": {
+      "title": "Delay between requests to one host (seconds)",
+      "type": "number",
+      "default": 1,
+      "minimum": 0,
+      "maximum": 60
+    },
+    "concurrency": {
+      "title": "Parallel requests",
+      "type": "integer",
+      "description": "Fetch workers. The delay above is still respected per host.",
+      "default": 1,
+      "minimum": 1,
+      "maximum": 16
+    },
+    "respectRobots": {
+      "title": "Respect robots.txt",
+      "type": "boolean",
+      "default": true
+    },
+    "proxyConfiguration": {
+      "title": "Proxy",
+      "type": "object",
+      "description": "Optional Apify Proxy / custom proxies.",
+      "editor": "proxy",
+      "prefill": { "useApifyProxy": false }
+    }
+  },
+  "required": ["monitorId"]
+}

@@ -157,7 +157,7 @@ Chạy `crawlkit list` để xem toàn bộ adapter (ưu tiên `CRAWLKIT_ADAPTER
 | `crawlkit new <name> [--py]` | Tạo thêm adapter YAML (mặc định) hoặc Python trong `adapters/` |
 | `crawlkit list` | Liệt kê tất cả adapter khả dụng |
 | `crawlkit try <name> [--url \| --file]` | Dry-run 1 trang: in bản ghi mẫu + bảng tỷ lệ trường bị rỗng để chỉnh selector |
-| `crawlkit run [names...] [--all] [--no-raw]` | Chạy crawl và lưu thay đổi |
+| `crawlkit run [names...] [--all] [--no-raw] [--resume]` | Chạy crawl và lưu thay đổi (`--resume` tiếp tục từ checkpoint nếu lượt trước bị ngắt) |
 | `crawlkit reparse <name> [--dt YYYY-MM-DD]` | Parse lại từ bản gốc `data/raw/` ra `data/reparsed/` không đụng state live |
 | `crawlkit status [--last N]` | Xem lịch sử các lần chạy gần nhất |
 | `crawlkit query "<SQL>" [--csv out.csv]` | Truy vấn DuckDB trên view `<adapter>` và `<adapter>_history` |
@@ -171,9 +171,12 @@ Chạy `crawlkit list` để xem toàn bộ adapter (ưu tiên `CRAWLKIT_ADAPTER
 |---|---|
 | `raw/<adapter>/dt=YYYY-MM-DD/<sha1>.bin.gz` | Bản gốc nén gzip để `reparse` bất cứ lúc nào |
 | `raw/<adapter>/manifest.jsonl` | Mapping `hash → url, fetched_at, status` |
-| `records/<adapter>/dt=YYYY-MM-DD/*.jsonl` | Chỉ ghi bản ghi `new`, `changed`, `removed` kèm `_key`, `_scraped_at` |
-| `state/<adapter>.json` | Trạng thái gần nhất của từng key (`hash`, `first_seen`, `last_seen`) |
+| `records/<adapter>/dt=YYYY-MM-DD/*.jsonl` | Chỉ ghi bản ghi `new`, `changed` (kèm `_changes` diff từng trường), `removed` |
+| `state/<adapter>.json` | Trạng thái gần nhất của từng key (`hash`, `first_seen`, `last_seen`, `body`) |
+| `state/<adapter>.http.json` | Cache `ETag` / `Last-Modified` phục vụ conditional GET (HTTP 304) |
+| `state/<adapter>.checkpoint.json` | Ảnh chụp tiến độ tạm khi chạy với `--resume` (tự xoá sau khi commit) |
 | `runs/<adapter>.jsonl` | Log thống kê, thời gian chạy và lỗi của từng lượt |
+| `quarantine/<adapter>/dt=YYYY-MM-DD/*.jsonl` | Bản ghi parse được nhưng sai schema (kèm URL và lý do) để xem và xử lý sau, không bị bỏ im lặng |
 | `export/*.parquet` | File Parquet xuất từ `crawlkit export` |
 
 ---
@@ -183,6 +186,20 @@ Chạy `crawlkit list` để xem toàn bộ adapter (ưu tiên `CRAWLKIT_ADAPTER
 Workflow mẫu tại [`.github/workflows/crawl.yml`](.github/workflows/crawl.yml) chạy hằng ngày lúc 08:00 giờ VN:
 - Dữ liệu (`records/`, `state/`, `runs/`) được commit vào nhánh orphan **`data`** để lịch sử luôn được giữ giữa các lần chạy mà không làm rác nhánh `main`.
 - Thêm secrets `TELEGRAM_BOT_TOKEN` và `TELEGRAM_CHAT_ID` trong phần Settings của repo để nhận thông báo Telegram ngay khi một adapter gặp lỗi.
+
+## Độ bền, hiệu năng & bảo mật
+
+- **Ghi nguyên tử & checkpoint/resume**: bản ghi và state chỉ được ghi khi commit cuối lượt chạy (crash giữa chừng không gây trùng lịch sử). Dùng `--resume` để tự lưu checkpoint mỗi 25 trang và chạy tiếp nếu tiến trình bị ngắt.
+- **Diff theo từng trường**: bản ghi `changed` tự động đính kèm `_changes: {field: {"old": ..., "new": ...}}` (bỏ qua `volatile_fields`; có thể tắt bằng `track_diff = False`).
+- **Cảnh báo lượt chạy suy giảm**: ngoài lỗi parse, lượt chạy bị coi là không ổn (`ok=false`, gửi Telegram) khi tỷ lệ fetch lỗi hoặc bản ghi sai schema vượt `max_error_ratio` (mặc định 20%), hoặc số bản ghi tụt dưới `min_volume_ratio` (mặc định 50%) so với lượt trước.
+- **Fetcher tối ưu & an toàn**: hỗ trợ conditional GET (`ETag`/`Last-Modified` → 304), `Crawl-delay` trong `robots.txt`, `Retry-After` dạng ngày giờ HTTP, chạy song song nhiều worker (`concurrency`) vẫn giữ rate-limit riêng theo host, giới hạn kích thước response (`CRAWLKIT_MAX_BYTES`), và chặn SSRF tới IP nội bộ (đặt `CRAWLKIT_ALLOW_PRIVATE=1` khi test local).
+- **Plugin adapter**: hỗ trợ nạp adapter từ gói `pip` ngoài qua entry-point group `crawlkit.adapters`.
+
+## Triển khai lên Apify Store
+
+Repo đã kèm sẵn cấu trúc Actor tại [`.actor/`](.actor/) và wrapper [`crawlkit/apify_actor/`](crawlkit/apify_actor/):
+- Lưu lịch sử theo `monitorId` trong named Key-Value Store, đồng bộ checkpoint khi bị migrate, tính phí theo sự kiện (`result`), hỗ trợ Apify Proxy và chặn SSRF.
+- Cài thêm extra: `pip install "crawlkit[apify]"`, kiểm thử bằng `apify run --purge`, sau đó đẩy lên bằng `apify push`.
 
 ## Đạo đức & nguyên tắc sử dụng
 - Mặc định tôn trọng `robots.txt`, có độ trễ tối thiểu theo từng host (`min_delay`) và khai báo rõ `User-Agent`.

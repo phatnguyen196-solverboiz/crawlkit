@@ -99,7 +99,9 @@ def new_cmd(name: str, py: bool = typer.Option(False, "--py", help="Python adapt
 def list_cmd():
     """List adapters (project, CRAWLKIT_ADAPTERS, bundled)."""
     for n, where in discover(CFG).items():
-        if isinstance(where, str):
+        if isinstance(where, str) and where.startswith("plugin:"):
+            origin = "plugin"
+        elif isinstance(where, str):
             origin = "bundled"
         else:
             origin = "bundled" if BUILTIN_DIR in where.parents else "project"
@@ -164,6 +166,8 @@ def run_cmd(adapters: list[str] = typer.Argument(None, help="Names or .yaml/.py 
             all_: bool = typer.Option(False, "--all", help="Run every adapter."),
             max_pages: int = typer.Option(None, help="Override adapter.max_pages."),
             no_raw: bool = typer.Option(False, "--no-raw", help="Do not keep raw pages."),
+            resume: bool = typer.Option(False, "--resume", help="Continue an interrupted run "
+                                        "from its last checkpoint (written every 25 pages)."),
             verbose: bool = typer.Option(False, "-v")):
     """Crawl and store new/changed records. Exit code 1 if any adapter failed."""
     _setup_logging(verbose)
@@ -173,7 +177,8 @@ def run_cmd(adapters: list[str] = typer.Argument(None, help="Names or .yaml/.py 
     failed = 0
     for n in names:
         res = run(_load(n), data_dir=str(CFG.data_path), max_pages=max_pages,
-                  keep_raw=not no_raw)
+                  keep_raw=not no_raw, resume=resume,
+                  checkpoint_every=25 if resume else 0)
         typer.echo(f"{'OK ' if res.ok else 'ERR'} {n:<14} {res.duration_s:6.1f}s  "
                    f"{dict(res.stats)}")
         for e in res.errors[:3]:

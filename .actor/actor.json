@@ -1,0 +1,33 @@
+{
+  "actorSpecification": 1,
+  "name": "crawlkit-change-tracker",
+  "title": "Website Change Tracker - Price & Content Monitor",
+  "description": "Crawl pages with a no-code YAML spec and get ONLY what changed since the last run: new, changed (with field-level old/new values) and removed records.",
+  "version": "0.1",
+  "buildTag": "latest",
+  "dockerfile": "./Dockerfile",
+  "input": "./input_schema.json",
+  "storages": {
+    "dataset": {
+      "actorSpecification": 1,
+      "title": "Detected changes",
+      "views": {
+        "changes": {
+          "title": "Changes",
+          "transformation": {
+            "fields": ["_status", "_key", "_changes", "_scraped_at"]
+          },
+          "display": {
+            "component": "table",
+            "properties": {
+              "_status": { "label": "Status", "format": "text" },
+              "_key": { "label": "Record key", "format": "text" },
+              "_changes": { "label": "Field changes (old -> new)", "format": "object" },
+              "_scraped_at": { "label": "Detected at", "format": "date" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

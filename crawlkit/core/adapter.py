@@ -46,15 +46,27 @@ class Adapter:
     min_delay: ClassVar[float] = 1.0      # seconds between requests to the same host
     respect_robots: ClassVar[bool] = True
     headers: ClassVar[dict[str, str]] = {}
+    # send If-None-Match / If-Modified-Since and reuse the stored body on HTTP 304
+    conditional_get: ClassVar[bool] = True
     render: ClassVar[bool] = False         # True -> fetch with Playwright (JS pages)
 
     # crawl behaviour
     max_pages: ClassVar[int] = 50
+    # parallel fetch workers; min_delay is still enforced per host. Ignored for render=True
+    concurrency: ClassVar[int] = 1
     # True when every run sees the FULL set (e.g. all listings of a category):
     # keys missing from a successful run are recorded as `removed`.
     track_removals: ClassVar[bool] = False
     # fields stored but ignored for change detection (e.g. "updated 3 min ago", fetch time)
     volatile_fields: ClassVar[tuple[str, ...]] = ()
+    # keep the last body per key so `changed` rows list the exact field diffs (`_changes`);
+    # costs state size, set False for huge key spaces
+    track_diff: ClassVar[bool] = True
+
+    # alerting thresholds (a run that breaches them is reported as not ok)
+    max_error_ratio: ClassVar[float] = 0.2   # share of failed fetches / invalid records
+    min_volume_ratio: ClassVar[float] = 0.5  # parsed records vs. previous run (drop detection)
+    min_volume_check: ClassVar[int] = 10     # skip drop detection for tiny previous runs
 
     def seeds(self) -> list[str]:
         raise NotImplementedError

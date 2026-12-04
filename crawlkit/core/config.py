@@ -73,6 +73,18 @@ def _entries(d: Path) -> dict[str, Path]:
     return out
 
 
+def _plugins() -> dict:
+    """Adapters shipped by other pip packages, registered under the `crawlkit.adapters`
+    entry-point group, e.g. in the plugin's pyproject.toml:
+
+        [project.entry-points."crawlkit.adapters"]
+        shopee_price = "crawlkit_shopee:ShopeeAdapter"
+    """
+    from importlib.metadata import entry_points
+
+    return {ep.name: ep for ep in entry_points(group="crawlkit.adapters")}
+
+
 def discover(cfg: Config | None = None) -> dict[str, Path | str]:
     """name -> path (YAML/py file) or 'builtin:<module>' for bundled Python packages."""
     cfg = cfg or load_config()
@@ -80,7 +92,9 @@ def discover(cfg: Config | None = None) -> dict[str, Path | str]:
     if BUILTIN_DIR.is_dir():
         for name, p in _entries(BUILTIN_DIR).items():
             found[name] = f"builtin:{name}" if p.name == "__init__.py" else p
-    for d in reversed(cfg.search_dirs()):  # earlier dirs win
+    for name in _plugins():  # installed plugins override bundled ones
+        found[name] = f"plugin:{name}"
+    for d in reversed(cfg.search_dirs()):  # project dirs win over everything
         found.update(_entries(d))
     return dict(sorted(found.items()))
 
@@ -94,6 +108,18 @@ def _load_py_file(name: str, path: Path):
     return mod
 
 
+def _from_plugin(obj):
+    """An entry point may name an Adapter class, an Adapter instance, or a module with ADAPTER."""
+    from .adapter import Adapter
+
+    obj = getattr(obj, "ADAPTER", obj)
+    if isinstance(obj, type) and issubclass(obj, Adapter):
+        return obj()
+    if isinstance(obj, Adapter):
+        return obj
+    raise TypeError(f"entry point {obj!r} is not an Adapter class/instance")
+
+
 def load(name: str, cfg: Config | None = None):
     from .declarative import load_spec
 
@@ -105,6 +131,8 @@ def load(name: str, cfg: Config | None = None):
     where = discover(cfg).get(name)
     if where is None:
         raise KeyError(f"unknown adapter {name!r}. Try `crawlkit list`.")
+    if isinstance(where, str) and where.startswith("plugin:"):
+        return _from_plugin(_plugins()[where.split(":", 1)[1]].load())
     if isinstance(where, str):
         return importlib.import_module(f"crawlkit.adapters.{where.split(':', 1)[1]}").ADAPTER()
     if where.suffix in (".yaml", ".yml"):

@@ -1,3 +1,4 @@
 {"ts": "2026-12-04T01:33:08+00:00", "adapter": "weather", "ok": true, "duration_s": 1.04, "pages": 3, "new": 144, "errors": []}
 {"ts": "2026-12-05T08:32:45+00:00", "adapter": "weather", "ok": true, "duration_s": 1.06, "pages": 3, "not_modified": 0, "parsed": 144, "unchanged": 21, "changed": 51, "new": 72, "warnings": [], "errors": []}
 {"ts": "2026-12-06T08:19:15+00:00", "adapter": "weather", "ok": true, "duration_s": 1.07, "pages": 3, "not_modified": 0, "parsed": 144, "unchanged": 41, "changed": 31, "new": 72, "warnings": [], "errors": []}
+{"ts": "2026-12-07T09:06:43+00:00", "adapter": "weather", "ok": true, "duration_s": 1.28, "pages": 3, "not_modified": 0, "parsed": 144, "unchanged": 39, "changed": 33, "new": 72, "warnings": [], "errors": []}

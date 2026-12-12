@@ -6,3 +6,4 @@
 {"ts": "2026-12-09T12:05:14+00:00", "adapter": "rss_news", "ok": true, "duration_s": 5.97, "pages": 3, "not_modified": 0, "parsed": 155, "new": 108, "unchanged": 47, "warnings": [], "errors": []}
 {"ts": "2026-12-10T14:54:21+00:00", "adapter": "rss_news", "ok": true, "duration_s": 5.14, "pages": 3, "not_modified": 0, "parsed": 160, "new": 124, "unchanged": 36, "warnings": [], "errors": []}
 {"ts": "2026-12-11T15:53:43+00:00", "adapter": "rss_news", "ok": true, "duration_s": 5.64, "pages": 3, "not_modified": 0, "parsed": 155, "new": 110, "unchanged": 45, "warnings": [], "errors": []}
+{"ts": "2026-12-12T15:08:54+00:00", "adapter": "rss_news", "ok": false, "duration_s": 66.3, "pages": 2, "not_modified": 0, "parsed": 103, "new": 101, "unchanged": 2, "fetch_failed": 1, "warnings": ["fetch error rate 1/3 > 20%"], "errors": ["giving up on https://vnexpress.net/rss/kinh-doanh.rss: HTTP 504"]}

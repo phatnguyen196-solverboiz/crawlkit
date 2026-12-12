@@ -6,3 +6,4 @@
 {"ts": "2026-12-09T12:05:13+00:00", "adapter": "weather", "ok": true, "duration_s": 1.07, "pages": 3, "not_modified": 0, "parsed": 144, "unchanged": 40, "changed": 32, "new": 72, "warnings": [], "errors": []}
 {"ts": "2026-12-10T14:54:19+00:00", "adapter": "weather", "ok": true, "duration_s": 1.06, "pages": 3, "not_modified": 0, "parsed": 144, "unchanged": 39, "changed": 33, "new": 72, "warnings": [], "errors": []}
 {"ts": "2026-12-11T15:53:42+00:00", "adapter": "weather", "ok": true, "duration_s": 1.1, "pages": 3, "not_modified": 0, "parsed": 144, "unchanged": 58, "changed": 14, "new": 72, "warnings": [], "errors": []}
+{"ts": "2026-12-12T15:08:53+00:00", "adapter": "weather", "ok": true, "duration_s": 1.03, "pages": 3, "not_modified": 0, "parsed": 144, "unchanged": 57, "changed": 15, "new": 72, "warnings": [], "errors": []}

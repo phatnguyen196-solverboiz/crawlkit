@@ -13,3 +13,4 @@
 {"ts": "2026-12-16T11:57:15+00:00", "adapter": "rss_news", "ok": true, "duration_s": 26.0, "pages": 3, "not_modified": 0, "parsed": 158, "new": 107, "unchanged": 51, "warnings": [], "errors": []}
 {"ts": "2026-12-17T06:43:31+00:00", "adapter": "rss_news", "ok": true, "duration_s": 3.53, "pages": 3, "not_modified": 0, "parsed": 155, "new": 102, "unchanged": 53, "warnings": [], "errors": []}
 {"ts": "2026-12-18T05:58:37+00:00", "adapter": "rss_news", "ok": true, "duration_s": 5.01, "pages": 3, "not_modified": 0, "parsed": 162, "new": 112, "unchanged": 50, "warnings": [], "errors": []}
+{"ts": "2026-12-19T05:47:48+00:00", "adapter": "rss_news", "ok": true, "duration_s": 5.13, "pages": 3, "not_modified": 0, "parsed": 156, "new": 105, "unchanged": 51, "warnings": [], "errors": []}

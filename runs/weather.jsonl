@@ -15,3 +15,4 @@
 {"ts": "2026-12-18T05:58:36+00:00", "adapter": "weather", "ok": true, "duration_s": 1.05, "pages": 3, "not_modified": 0, "parsed": 144, "unchanged": 22, "changed": 50, "new": 72, "warnings": [], "errors": []}
 {"ts": "2026-12-19T05:47:47+00:00", "adapter": "weather", "ok": true, "duration_s": 1.06, "pages": 3, "not_modified": 0, "parsed": 144, "unchanged": 23, "changed": 49, "new": 72, "warnings": [], "errors": []}
 {"ts": "2026-12-20T05:44:48+00:00", "adapter": "weather", "ok": true, "duration_s": 1.11, "pages": 3, "not_modified": 0, "parsed": 144, "unchanged": 21, "changed": 51, "new": 72, "warnings": [], "errors": []}
+{"ts": "2026-12-21T06:31:01+00:00", "adapter": "weather", "ok": true, "duration_s": 1.03, "pages": 3, "not_modified": 0, "parsed": 144, "unchanged": 21, "changed": 51, "new": 72, "warnings": [], "errors": []}

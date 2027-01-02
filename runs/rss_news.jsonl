@@ -27,3 +27,4 @@
 {"ts": "2026-12-30T07:25:52+00:00", "adapter": "rss_news", "ok": true, "duration_s": 3.27, "pages": 3, "not_modified": 0, "parsed": 159, "new": 77, "changed": 2, "unchanged": 80, "warnings": [], "errors": []}
 {"ts": "2026-12-31T07:29:40+00:00", "adapter": "rss_news", "ok": true, "duration_s": 24.63, "pages": 3, "not_modified": 0, "parsed": 161, "new": 121, "unchanged": 40, "warnings": [], "errors": []}
 {"ts": "2027-01-01T07:43:30+00:00", "adapter": "rss_news", "ok": true, "duration_s": 5.99, "pages": 3, "not_modified": 0, "parsed": 166, "new": 121, "unchanged": 45, "warnings": [], "errors": []}
+{"ts": "2027-01-02T07:16:47+00:00", "adapter": "rss_news", "ok": true, "duration_s": 7.02, "pages": 3, "not_modified": 0, "parsed": 160, "new": 86, "changed": 1, "unchanged": 73, "warnings": [], "errors": []}
